@@ -353,18 +353,35 @@ router.get('/', requireAuth, (req, res) => {
   if (duplicatesOnly === 'true') list = list.filter((c) => c.isDuplicateFlagged);
   if (campaignId) list = list.filter((c) => c.campaignId === campaignId);
 
+  const toMs = (v) => {
+    const t = new Date(v || 0).getTime();
+    return Number.isFinite(t) ? t : 0;
+  };
+
   if (sortBy === 'priority') {
     list.sort((a, b) => (b.priority?.score || 0) - (a.priority?.score || 0));
   } else if (sortBy === 'loss') {
     list.sort((a, b) => (b.reportedLoss || 0) - (a.reportedLoss || 0));
   } else {
-    list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    list.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
   }
 
   const p = Math.max(1, Number(page) || 1);
-  const lim = Math.min(100, Math.max(1, Number(limit) || 25));
+  const lim = Math.min(200, Math.max(1, Number(limit) || 25));
   const total = list.length;
-  const items = list.slice((p - 1) * lim, p * lim);
+  let items = list.slice((p - 1) * lim, p * lim);
+
+  // On page 1 of default priority view, always include the newest live citizen/NCRP intake records
+  // so newly submitted complaints are immediately visible in the Police Workspace even with 1,000+ cases.
+  if (p === 1 && sortBy === 'priority' && !search && !priority) {
+    const recentLive = list
+      .filter((c) => c.source === 'citizen_portal' || c.source === 'ncrp_import')
+      .sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt))
+      .slice(0, 25);
+    const seen = new Set(recentLive.map((c) => c.complaintId));
+    const remaining = items.filter((c) => !seen.has(c.complaintId));
+    items = [...recentLive, ...remaining].slice(0, lim);
+  }
 
   return res.json({
     total,

@@ -811,6 +811,7 @@ export const CitizenPortal: React.FC = () => {
                       setActiveTrackRef(submittedRecord.referenceId);
                       setTrackQuery(submittedRecord.referenceId);
                       setMode('track');
+                      executeLiveTrack(submittedRecord.referenceId);
                     }}
                     className="px-5 py-2.5 rounded-xl bg-white border border-[#DCE2DE] text-[#252E2A] text-sm font-medium hover:border-[#174539] hover:text-[#174539] transition-colors whitespace-nowrap cursor-pointer"
                   >

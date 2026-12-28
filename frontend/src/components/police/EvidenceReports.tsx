@@ -88,12 +88,16 @@ export const EvidenceReports: React.FC = () => {
     defaultNote: string
   ) => {
     try {
+      const target = reviews.find((r) => r.id === reviewId);
       await updateReviewDecision(
         reviewId,
         decision,
         noteInput.trim() || defaultNote,
         decision === 'Corrected' ? correctedInput.trim() : undefined
       );
+      if (decision === 'Approved' && target?.complaintId) {
+        setSelectedNoticeComplaintId(target.complaintId);
+      }
       setEditingReviewId(null);
       setNoteInput('');
       setCorrectedInput('');
@@ -452,6 +456,7 @@ export const EvidenceReports: React.FC = () => {
                 {complaints.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.referenceId} — {c.district} ({formatInr(c.amountInr)})
+                    {c.status === 'Draft Notice Ready' ? ' ✓ Verified' : ''}
                   </option>
                 ))}
               </select>

@@ -25,6 +25,7 @@ export const CyberPatrol: React.FC = () => {
 
   const matchingSchedule = rawPatrolSchedules.find(
     (s: any) =>
+      s.url === activeSite.url ||
       s.domain === activeSite.domain ||
       String(s.url || '').includes(activeSite.domain)
   );
@@ -51,6 +52,10 @@ export const CyberPatrol: React.FC = () => {
   const handleMutateSite = async () => {
     setBusyAction('mutate');
     try {
+      const finvestSite = websites.find((w) => w.url.includes('finvest-vip'));
+      if (finvestSite) {
+        setSelectedDomain(finvestSite.domain);
+      }
       const out = await mutateControlledTestSite('finvest-vip');
       setLastPatrolNote(out?.message || 'Controlled test site payment endpoint mutated.');
     } catch (err: any) {

@@ -102,17 +102,30 @@ class VigilStore {
     // 1. If MongoDB is connected, attempt to load persisted state directly from MongoDB first
     if (this.mongoConnected && this.models) {
       try {
-        const snap = await this.models.StateSnapshot.findOne({ key: 'vigil_auxiliary_state' }).lean();
-        const dbComplaints = await this.models.Complaint.find({}, { _id: 0, __v: 0 }).sort({ createdAt: -1 }).lean();
+        const [snap, dbComplaints] = await Promise.all([
+          this.models.StateSnapshot.findOne({ key: 'vigil_auxiliary_state' }).lean(),
+          this.models.Complaint.find({}, { _id: 0, __v: 0 }).sort({ createdAt: -1 }).lean(),
+        ]);
         if (snap?.payload && dbComplaints.length > 0) {
-          const dbCitizens = await this.models.CitizenUser.find({}, { _id: 0, __v: 0 }).lean();
-          const dbUsers = await this.models.User.find({}, { _id: 0, __v: 0 }).lean();
-          const dbCampaigns = await this.models.Campaign.find({}, { _id: 0, __v: 0 }).lean();
-          const dbInvestigations = await this.models.Investigation.find({}, { _id: 0, __v: 0 }).lean();
-          const dbEvidence = await this.models.EvidenceItem.find({}, { _id: 0, __v: 0 }).lean();
-          const dbSchedules = await this.models.PatrolSchedule.find({}, { _id: 0, __v: 0 }).lean();
-          const dbVerifs = await this.models.OfficerVerification.find({}, { _id: 0, __v: 0 }).lean();
-          const dbAudits = await this.models.AuditLog.find({}, { _id: 0, __v: 0 }).sort({ timestamp: -1 }).limit(500).lean();
+          const [
+            dbCitizens,
+            dbUsers,
+            dbCampaigns,
+            dbInvestigations,
+            dbEvidence,
+            dbSchedules,
+            dbVerifs,
+            dbAudits,
+          ] = await Promise.all([
+            this.models.CitizenUser.find({}, { _id: 0, __v: 0 }).lean(),
+            this.models.User.find({}, { _id: 0, __v: 0 }).lean(),
+            this.models.Campaign.find({}, { _id: 0, __v: 0 }).lean(),
+            this.models.Investigation.find({}, { _id: 0, __v: 0 }).lean(),
+            this.models.EvidenceItem.find({}, { _id: 0, __v: 0 }).lean(),
+            this.models.PatrolSchedule.find({}, { _id: 0, __v: 0 }).lean(),
+            this.models.OfficerVerification.find({}, { _id: 0, __v: 0 }).lean(),
+            this.models.AuditLog.find({}, { _id: 0, __v: 0 }).sort({ timestamp: -1 }).limit(500).lean(),
+          ]);
 
           this.data = ensureDefaults({
             ...snap.payload,
@@ -181,6 +194,35 @@ class VigilStore {
     }
   }
 
+  async syncAuxiliaryStateToMongo() {
+    if (!this.mongoConnected || !this.models || !this.data) return;
+    await this.models.StateSnapshot.updateOne(
+      { key: 'vigil_auxiliary_state' },
+      {
+        $set: {
+          key: 'vigil_auxiliary_state',
+          updatedAtIso: new Date().toISOString(),
+          payload: {
+            meta: this.data.meta,
+            upiTransactions: this.data.upiTransactions,
+            cryptoTransactions: this.data.cryptoTransactions,
+            blacklistEntries: this.data.blacklistEntries,
+            fraudMemory: this.data.fraudMemory,
+            timelineEvents: this.data.timelineEvents,
+            patrolRecords: this.data.patrolRecords.slice(0, 150),
+            patrolTasks: this.data.patrolTasks.slice(0, 150),
+            importHistory: this.data.importHistory,
+            draftNotices: this.data.draftNotices,
+            alerts: this.data.alerts.slice(0, 150),
+            notifications: this.data.notifications.slice(0, 150),
+            settings: this.data.settings,
+          },
+        },
+      },
+      { upsert: true }
+    );
+  }
+
   async syncAllToMongo() {
     if (!this.mongoConnected || !this.models || !this.data) return;
     const bulkUpsert = async (model, docs, keyField) => {
@@ -200,41 +242,18 @@ class VigilStore {
       bulkUpsert(this.models.EvidenceItem, this.data.evidenceVault, 'evidenceId'),
       bulkUpsert(this.models.PatrolSchedule, this.data.patrolSchedules, 'scheduleId'),
       bulkUpsert(this.models.OfficerVerification, this.data.officerVerifications, 'verificationId'),
-      this.models.StateSnapshot.updateOne(
-        { key: 'vigil_auxiliary_state' },
-        {
-          $set: {
-            key: 'vigil_auxiliary_state',
-            updatedAtIso: new Date().toISOString(),
-            payload: {
-              meta: this.data.meta,
-              upiTransactions: this.data.upiTransactions,
-              cryptoTransactions: this.data.cryptoTransactions,
-              blacklistEntries: this.data.blacklistEntries,
-              fraudMemory: this.data.fraudMemory,
-              timelineEvents: this.data.timelineEvents,
-              patrolRecords: this.data.patrolRecords.slice(0, 150),
-              patrolTasks: this.data.patrolTasks.slice(0, 150),
-              importHistory: this.data.importHistory,
-              draftNotices: this.data.draftNotices,
-              alerts: this.data.alerts.slice(0, 150),
-              notifications: this.data.notifications.slice(0, 150),
-              settings: this.data.settings,
-            },
-          },
-        },
-        { upsert: true }
-      ),
+      this.syncAuxiliaryStateToMongo(),
     ]);
   }
 
   save() {
     if (this.mongoConnected) {
-      // MongoDB Atlas is active — do NOT use local JSON fallback
+      // MongoDB Atlas is active — do NOT use local JSON fallback.
+      // Individual domain entities use immediate upsertMongo(); debounced save syncs auxiliary snapshot only.
       if (this.mongoSyncTimer) clearTimeout(this.mongoSyncTimer);
       this.mongoSyncTimer = setTimeout(() => {
-        this.syncAllToMongo().catch(() => {});
-      }, 250);
+        this.syncAuxiliaryStateToMongo().catch(() => {});
+      }, 500);
       return;
     }
     if (this.saveTimer) clearTimeout(this.saveTimer);

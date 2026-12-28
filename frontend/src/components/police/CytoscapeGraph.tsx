@@ -471,9 +471,10 @@ export const CytoscapeGraph = React.forwardRef<CytoscapeGraphHandle, CytoscapeGr
               },
             };
 
+      let unmounted = false;
       const layout = cy.layout(elkOptions as unknown as cytoscape.LayoutOptions);
       layout.on('layoutstop', () => {
-        if (!cy.destroyed()) {
+        if (!unmounted && !cy.destroyed()) {
           cy.fit(undefined, 34);
         }
       });
@@ -553,9 +554,19 @@ export const CytoscapeGraph = React.forwardRef<CytoscapeGraphHandle, CytoscapeGr
       ro.observe(el);
 
       return () => {
+        unmounted = true;
         ro.disconnect();
-        if (!cy.destroyed()) cy.destroy();
         cyRef.current = null;
+        // Guard cytoscape-elk async layout & animation frame callbacks if they settle after unmount
+        const rawCy = cy as unknown as {
+          notify?: (...args: unknown[]) => unknown;
+          endBatch?: (...args: unknown[]) => unknown;
+          headless?: () => boolean;
+        };
+        rawCy.notify = () => cy;
+        rawCy.endBatch = () => cy;
+        rawCy.headless = () => true;
+        if (!cy.destroyed()) cy.destroy();
       };
     }, [nodes, edges, layoutKind, expandedCampaignId, excludedEdgeIds.join(','), anonymize]);
 

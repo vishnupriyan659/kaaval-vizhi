@@ -569,7 +569,9 @@ export function buildInvestigationSubgraph(
     });
   }
 
-  return { nodes, edges };
+  const uniqueNodes = Array.from(new Map(nodes.map((n) => [n.id, n])).values());
+  const uniqueEdges = Array.from(new Map(edges.map((e) => [e.id, e])).values());
+  return { nodes: uniqueNodes, edges: uniqueEdges };
 }
 
 /**

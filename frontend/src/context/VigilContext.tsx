@@ -510,13 +510,13 @@ export const VigilProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const loginPolice = async (username: string, password: string) => {
     const res = await loginPoliceApi(username, password);
+    await refreshPoliceWorkspace();
     setPoliceUser(res.user);
     pushToast({
       tone: 'success',
       title: `Signed in as ${res.user.fullName}`,
       detail: `Role: ${res.user.role} · Live MongoDB Atlas workspace synchronized.`,
     });
-    await refreshPoliceWorkspace();
   };
 
   const logoutPolice = async () => {
@@ -742,12 +742,13 @@ export const VigilProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const res = await traceComplaintEvidenceApi(complaintId);
     const inv = res.investigation;
     setInvestigationsByComplaint((prev) => ({ ...prev, [complaintId]: inv }));
-    await refreshPoliceWorkspace();
     pushToast({
       tone: 'success',
       title: `Autonomous Trace ${inv.investigationId} Completed`,
       detail: `${(inv.routed_workflows || []).length} AI agents executed; evidence archived with SHA-256.`,
     });
+    // Refresh workspace data in background so the UI displays trace results immediately
+    refreshPoliceWorkspace().catch(() => {});
     return inv;
   };
 

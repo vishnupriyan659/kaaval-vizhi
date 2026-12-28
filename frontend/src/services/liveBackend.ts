@@ -748,9 +748,17 @@ export function mapBackendPatrolToWebsites(
   complaints: ComplaintRecord[]
 ): WebsiteIntelRecord[] {
   return schedules.map((s: any) => {
-    const domain = s.domain || String(s.url || '').replace(/^https?:\/\//, '').split('/')[0];
+    const rawUrl = String(s.url || '');
+    const cleanPath = rawUrl.replace(/^https?:\/\//, '');
+    const domain =
+      cleanPath.includes('/sites/') || cleanPath.startsWith('127.0.0.1') || cleanPath.startsWith('localhost')
+        ? cleanPath
+        : s.domain || cleanPath.split('/')[0];
     const siteHistory = history.filter(
-      (h: any) => (h.original_url || '').includes(domain) || (h.final_url || '').includes(domain)
+      (h: any) =>
+        (rawUrl && (h.original_url === rawUrl || h.final_url === rawUrl)) ||
+        (h.original_url || '').includes(domain) ||
+        (h.final_url || '').includes(domain)
     );
     const latest = siteHistory[0];
     const linked = complaints
