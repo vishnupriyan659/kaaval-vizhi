@@ -1,0 +1,27 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build & Test Caches
+frontend/dist/
+.pytest_cache/
+*.tsbuildinfo
+
+# Runtime Synthetic State & Local Evidence Vault
+data/runtime/
+data/evidence/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/

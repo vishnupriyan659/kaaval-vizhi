@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "KAAVAL VIZHI / VIGIL — TN Police PS2 Complete Backend API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Importable Postman v2.1 collection covering Citizen Auth & Complaints, Police RBAC Auth, Dashboard, 9-Agent Investigation, Adaptive Cyber Patrol, UPI Mule Intel, EXPLOITX Crypto, Knowledge Graph, Stress Testing, Evidence Custody, Notifications & Reports."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:4000" },
+    { "key": "policeToken", "value": "" },
+    { "key": "citizenToken", "value": "" },
+    { "key": "caseId", "value": "CMP-2026-DEMO-001" },
+    { "key": "ackNo", "value": "VIGIL-TN-2026-000101" }
+  ],
+  "item": [
+    {
+      "name": "1. Health & OpenAPI",
+      "item": [
+        { "name": "Backend Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/api/health" } },
+        { "name": "OpenAPI 3.1 Spec", "request": { "method": "GET", "url": "{{baseUrl}}/api/openapi.json" } }
+      ]
+    },
+    {
+      "name": "2. Citizen Portal (Auth + Complaints)",
+      "item": [
+        {
+          "name": "Citizen Login (Demo Account)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d = pm.response.json(); if (d.token) pm.collectionVariables.set('citizenToken', d.token);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/citizen/auth/login",
+            "body": { "mode": "raw", "raw": "{\"email\":\"karthik.demo@citizen.test\",\"password\":\"Citizen@2026\"}" }
+          }
+        },
+        {
+          "name": "Submit Citizen Complaint (Tanglish + Auto AI + Auto Patrol)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d = pm.response.json(); if (d.complaintId) pm.collectionVariables.set('caseId', d.complaintId); if (d.acknowledgementNo) pm.collectionVariables.set('ackNo', d.acknowledgementNo);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{citizenToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/citizen/complaints",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"district\":\"Chennai\",\"category\":\"Fake Investment / Trading Scam\",\"reportedLoss\":375000,\"paymentMethod\":\"UPI / UPI QR\",\"description\":\"Enaku Telegram @apex_finvest_vip group-la daily 200% laabam varum nu solli http://127.0.0.1:4050/sites/finvest-vip portal-la Rs 3,75,000 apex.wealthpool@demobank UTR20261227009911 anupinen. Wallet 0x71c9a2e4b8f01234567890abcdef12345678a402.\",\"upiRefs\":\"apex.wealthpool@demobank\",\"websiteUrls\":\"http://127.0.0.1:4050/sites/finvest-vip\"}"
+            }
+          }
+        },
+        { "name": "My Citizen Complaints", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{citizenToken}}" }], "url": "{{baseUrl}}/api/citizen/my-complaints" } },
+        { "name": "Track Acknowledgement Status", "request": { "method": "GET", "url": "{{baseUrl}}/api/citizen/track/{{ackNo}}" } }
+      ]
+    },
+    {
+      "name": "3. Police Auth & Dashboard",
+      "item": [
+        {
+          "name": "Police Login (DSP Kavitha — Supervisor)",
+          "event": [{ "listen": "test", "script": { "exec": ["const d = pm.response.json(); if (d.token) pm.collectionVariables.set('policeToken', d.token);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": { "mode": "raw", "raw": "{\"username\":\"dsp.kavitha\",\"password\":\"Vigil@2026\"}" }
+          }
+        },
+        { "name": "Dashboard Summary KPIs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }], "url": "{{baseUrl}}/api/complaints/dashboard/summary" } },
+        { "name": "Priority Queue", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }], "url": "{{baseUrl}}/api/complaints?sortBy=priority&limit=20" } },
+        { "name": "Notifications Feed", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }], "url": "{{baseUrl}}/api/notifications" } }
+      ]
+    },
+    {
+      "name": "4. Multi-Agent Investigation & Cyber Patrol",
+      "item": [
+        { "name": "One-Click 9-Agent Investigation Trace", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }], "url": "{{baseUrl}}/api/investigations/trace/{{caseId}}" } },
+        { "name": "Adaptive Patrol Queue & Scheduler Status", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }], "url": "{{baseUrl}}/api/patrol/schedules" } },
+        { "name": "Run Adaptive Patrol Tick", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }], "url": "{{baseUrl}}/api/patrol/scheduler/tick" } },
+        { "name": "Mutate Controlled Test-Site UPI (Demo Step 13)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/patrol/test-sites/finvest-vip/mutate", "body": { "mode": "raw", "raw": "{\"newUpiId\":\"nova.settlement99@demobank\"}" } } }
+      ]
+    },
+    {
+      "name": "5. Payment Intel, EXPLOITX Crypto & Knowledge Graph",
+      "item": [
+        { "name": "One-Click UPI & Mule Pattern Investigation", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/financial/upi/investigate", "body": { "mode": "raw", "raw": "{\"complaintId\":\"{{caseId}}\"}" } } },
+        { "name": "One-Click EXPLOITX Crypto Investigation", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/financial/exploitx/investigate", "body": { "mode": "raw", "raw": "{\"complaintId\":\"{{caseId}}\"}" } } },
+        { "name": "Unified Fraud Knowledge Graph", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }], "url": "{{baseUrl}}/api/graph/unified?campaignId=CAMP-FINVEST-2026" } }
+      ]
+    },
+    {
+      "name": "6. Counter-Evidence, Stress Testing, Verification & Reports",
+      "item": [
+        { "name": "Interactive Evidence Stress Test", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/verification/stress-test", "body": { "mode": "raw", "raw": "{\"caseId\":\"{{caseId}}\",\"campaignId\":\"CAMP-FINVEST-2026\",\"excludedClueIds\":[\"clue-upi-pool\"]}" } } },
+        { "name": "Officer Verification Decision", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/verification/decision", "body": { "mode": "raw", "raw": "{\"caseId\":\"{{caseId}}\",\"action\":\"Accept Classification\",\"remarks\":\"Verified via Postman E2E.\"}" } } },
+        { "name": "Export Investigation Report (PDF)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }], "url": "{{baseUrl}}/api/reports/case/{{caseId}}?format=pdf" } },
+        { "name": "Generate Draft Section 79(3)(b) Notice", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{policeToken}}" }, { "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/reports/notices/section79", "body": { "mode": "raw", "raw": "{\"caseId\":\"{{caseId}}\",\"intermediaryName\":\"DemoReg Internet Services\"}" } } }
+      ]
+    }
+  ]
+}

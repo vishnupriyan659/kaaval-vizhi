@@ -1,0 +1,45 @@
+# Render Blueprint — One-Click Production Demo Deployment for VIGIL Backend & Python AI Service
+# Deploy at https://dashboard.render.com/blueprints by connecting this Git repository.
+
+services:
+  - type: web
+    name: vigil-ai-service
+    runtime: docker
+    dockerfilePath: ./ai-service/Dockerfile
+    dockerContext: ./ai-service
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: EVIDENCE_VAULT_DIR
+        value: /tmp/vigil-evidence
+    dockerCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+  - type: web
+    name: vigil-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: VIGIL_MODE
+        value: demo
+      - key: DISABLE_STANDALONE_TEST_SITE_PORT
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false # Set to your Vercel frontend URL, e.g. https://vigil-tn.vercel.app
+      - key: PUBLIC_API_URL
+        sync: false # Set to https://vigil-backend.onrender.com once provisioned
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: vigil-ai-service
+          property: hostport
+      - key: LOCAL_DATA_DIR
+        value: /tmp/vigil-runtime
+      - key: EVIDENCE_VAULT_DIR
+        value: /tmp/vigil-evidence

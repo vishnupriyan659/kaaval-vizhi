@@ -1,0 +1,13 @@
+{
+  "name": "vigil-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VIGIL — Agentic AI for Cyber Patrolling & Digital Intelligence (Tamil Nadu Police Hackathon 2026-2027, PS2)",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
+    "test:ai": "python -m pytest ai-service/tests -v"
+  }
+}

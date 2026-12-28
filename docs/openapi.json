@@ -1,0 +1,107 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "KAAVAL VIZHI / VIGIL — Cyber Patrolling & Digital Intelligence API",
+    "version": "1.1.0",
+    "description": "Tamil Nadu Police Hackathon 2027 (PS2) unified backend API for Citizen Complaint Portal, Police Intelligence Workspace, Autonomous Adaptive Cyber Patrolling, 9-Agent Orchestrator, UPI/Banking & EXPLOITX Crypto Intelligence, Unified Fraud Knowledge Graph, Evidence Vault, and Reports/Draft Notices."
+  },
+  "servers": [
+    { "url": "http://127.0.0.1:4000", "description": "Local Development Backend" },
+    { "url": "https://vigil-backend.onrender.com", "description": "Render Production Demo Backend" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "PoliceBearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "Police RBAC JWT (roles: investigator, supervisor, admin)" },
+      "CitizenBearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT", "description": "Citizen JWT (role: citizen)" }
+    },
+    "schemas": {
+      "StandardError": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "code": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["error", "code"]
+      }
+    }
+  },
+  "paths": {
+    "/api/health": { "get": { "tags": ["System"], "summary": "Backend, DB & scheduler health check", "responses": { "200": { "description": "Healthy" } } } },
+    "/api/openapi.json": { "get": { "tags": ["System"], "summary": "Download OpenAPI 3.1 JSON schema", "responses": { "200": { "description": "OpenAPI JSON" } } } },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Police Auth"],
+        "summary": "Authenticate police officer (RBAC)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["username", "password"], "properties": { "username": { "type": "string", "example": "dsp.kavitha" }, "password": { "type": "string", "example": "Vigil@2026" } } } } } },
+        "responses": { "200": { "description": "JWT token + officer profile" }, "401": { "description": "Invalid credentials" } }
+      }
+    },
+    "/api/auth/me": { "get": { "tags": ["Police Auth"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Current authenticated user session", "responses": { "200": { "description": "Session info" } } } },
+    "/api/auth/logout": { "post": { "tags": ["Police Auth"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Audited stateless logout", "responses": { "200": { "description": "Logged out" } } } },
+    "/api/citizen/auth/register": {
+      "post": {
+        "tags": ["Citizen Portal"],
+        "summary": "Register citizen demonstration account",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["fullName", "email", "password"], "properties": { "fullName": { "type": "string" }, "email": { "type": "string" }, "password": { "type": "string" }, "phone": { "type": "string" }, "district": { "type": "string" }, "preferredLanguage": { "type": "string", "enum": ["English", "Tamil", "Tanglish"] } } } } } },
+        "responses": { "201": { "description": "Registered citizen + JWT" }, "409": { "description": "Email exists" } }
+      }
+    },
+    "/api/citizen/auth/login": {
+      "post": {
+        "tags": ["Citizen Portal"],
+        "summary": "Citizen login (role=citizen)",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["email", "password"], "properties": { "email": { "type": "string", "example": "karthik.demo@citizen.test" }, "password": { "type": "string", "example": "Citizen@2026" } } } } } },
+        "responses": { "200": { "description": "Citizen JWT + profile" } }
+      }
+    },
+    "/api/citizen/my-complaints": { "get": { "tags": ["Citizen Portal"], "security": [{ "CitizenBearerAuth": [] }], "summary": "List complaints owned by logged-in citizen", "responses": { "200": { "description": "Citizen complaints list" } } } },
+    "/api/citizen/complaints": {
+      "post": {
+        "tags": ["Citizen Portal"],
+        "summary": "Register complaint (multipart/JSON) with file validation, automatic AI pipeline & patrol auto-enqueue",
+        "responses": { "201": { "description": "Acknowledgement number, priority, extracted indicator count, scheduled patrols" }, "400": { "description": "Validation or invalid file error" } }
+      }
+    },
+    "/api/citizen/complaints/{complaintId}": { "get": { "tags": ["Citizen Portal"], "security": [{ "CitizenBearerAuth": [] }], "summary": "Get single complaint owned by logged-in citizen (strict ownership guard)", "parameters": [{ "name": "complaintId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Sanitized complaint detail" }, "403": { "description": "Not owner" } } } },
+    "/api/citizen/track/{ackNo}": { "get": { "tags": ["Citizen Portal"], "summary": "Public acknowledgement status tracker", "parameters": [{ "name": "ackNo", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Tracking milestones" } } } },
+    "/api/complaints/dashboard/summary": { "get": { "tags": ["Police Dashboard"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Dynamically calculated KPIs, TN district trends, daily velocity & recent alerts", "responses": { "200": { "description": "Dashboard summary" } } } },
+    "/api/complaints": { "get": { "tags": ["Complaints & AI"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Paginated, filterable & priority-sorted complaint queue", "responses": { "200": { "description": "Complaint list with duplicate/independent counts" } } } },
+    "/api/complaints/{id}": { "get": { "tags": ["Complaints & AI"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Full complaint intelligence, related complaints, Fraud Memory & Blacklist hits", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Complaint dossier" } } } },
+    "/api/complaints/{id}/correlate": { "get": { "tags": ["Complaints & AI"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Cross-complaint correlation, TF-IDF duplicate analysis & recurring historical matches", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Correlation analysis" } } } },
+    "/api/complaints/{id}/status": { "patch": { "tags": ["Complaints & AI"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Update complaint workflow status (persisted to MongoDB Atlas)", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Updated complaint" } } } },
+    "/api/complaints/import-ncrp": { "post": { "tags": ["Complaints & AI"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Upload NCRP CSV/XLSX batch with column mapping, validation & duplicate flagging", "responses": { "200": { "description": "Batch summary & row outcomes" } } } },
+    "/api/complaints/{id}/priority-override": { "post": { "tags": ["Complaints & AI"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Audited officer priority override", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Updated complaint" } } } },
+    "/api/investigations/trace/{complaintId}": { "post": { "tags": ["Multi-Agent Orchestrator"], "security": [{ "PoliceBearerAuth": [] }], "summary": "One-Click Autonomous Investigation across 9 coordinated specialized agents", "parameters": [{ "name": "complaintId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Full structured multi-agent investigation dossier" } } } },
+    "/api/investigations/{id}/agents": { "get": { "tags": ["Multi-Agent Orchestrator"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Per-agent execution status, routing & human-review checkpoint", "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Agent step telemetry" } } } },
+    "/api/patrol/scan": { "post": { "tags": ["Cyber Patrol"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Authorized SSRF-guarded passive website patrol + SHA-256 capture + 3-axis risk + domain intel + recurrence check", "responses": { "200": { "description": "Patrol capture, domain intelligence & recurrence detection" }, "403": { "description": "Blocked by SSRF/Allowlist policy" } } } },
+    "/api/patrol/domain/{domain}": { "get": { "tags": ["Cyber Patrol"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Permitted public domain & infrastructure intelligence lookup", "parameters": [{ "name": "domain", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Domain metadata & shared-CDN caution" } } } },
+    "/api/patrol/schedules": { "get": { "tags": ["Cyber Patrol"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Adaptive Weighted-AoI patrol queue & scheduler state", "responses": { "200": { "description": "Ranked schedules" } } }, "post": { "tags": ["Cyber Patrol"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Add authorized URL to patrol queue", "responses": { "201": { "description": "Created schedule" } } } },
+    "/api/patrol/schedules/{scheduleId}/run": { "post": { "tags": ["Cyber Patrol"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Execute a scheduled patrol task immediately", "parameters": [{ "name": "scheduleId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Task & change detection output" } } } },
+    "/api/patrol/tasks": { "get": { "tags": ["Cyber Patrol"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Completed patrol task history & scheduler status", "responses": { "200": { "description": "Patrol task logs" } } } },
+    "/api/patrol/scheduler/tick": { "post": { "tags": ["Cyber Patrol"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Trigger one adaptive scheduler verification tick", "responses": { "200": { "description": "Executed highest-priority due target" } } } },
+    "/api/patrol/test-sites/{slug}/mutate": { "post": { "tags": ["Cyber Patrol"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Rotate payment UPI on controlled demo test site to test live change detection", "parameters": [{ "name": "slug", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Mutated test site state" } } } },
+    "/api/financial/upi": { "get": { "tags": ["Payment & UPI Intel"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Recurring UPIs, documented fund-flow graph & potential mule-account patterns", "responses": { "200": { "description": "Payment intelligence overview" } } } },
+    "/api/financial/upi/investigate": { "post": { "tags": ["Payment & UPI Intel"], "security": [{ "PoliceBearerAuth": [] }], "summary": "One-Click UPI/Banking investigation with 3-hop layering trace & mule pattern flags", "responses": { "200": { "description": "Payment investigation dossier" } } } },
+    "/api/financial/upi/import-statement": { "post": { "tags": ["Payment & UPI Intel"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Import CSV/XLSX/JSON authorized transaction statement", "responses": { "201": { "description": "Imported transaction counts" } } } },
+    "/api/financial/exploitx": { "get": { "tags": ["EXPLOITX Crypto"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Multi-hop crypto graph, Golden Window urgency & Evidence Window VASP request", "responses": { "200": { "description": "EXPLOITX intelligence overview" } } } },
+    "/api/financial/exploitx/validate": { "post": { "tags": ["EXPLOITX Crypto"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Validate EVM, TRON or Bitcoin wallet address / TxHash format", "responses": { "200": { "description": "Validation result" } } } },
+    "/api/financial/exploitx/investigate": { "post": { "tags": ["EXPLOITX Crypto"], "security": [{ "PoliceBearerAuth": [] }], "summary": "One-Click EXPLOITX investigation separating observed transfers from inferred associations", "responses": { "200": { "description": "EXPLOITX investigation result" } } } },
+    "/api/graph/unified": { "get": { "tags": ["Knowledge Graph"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Interactive Cytoscape/Neo4j-compatible fraud knowledge graph with timeline & edge-type filters", "responses": { "200": { "description": "Graph nodes, edges & stats" } } } },
+    "/api/graph/campaigns": { "get": { "tags": ["Knowledge Graph"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Active & historical scam campaigns with Scam Reincarnation detection", "responses": { "200": { "description": "Campaign list" } } } },
+    "/api/graph/timeline": { "get": { "tags": ["Knowledge Graph"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Investigation Time Machine historical snapshots", "responses": { "200": { "description": "Timeline events" } } } },
+    "/api/graph/memory": { "get": { "tags": ["Knowledge Graph"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Persistent Fraud Memory recurring indicators & verified benign locks", "responses": { "200": { "description": "Fraud memory records" } } } },
+    "/api/verification/stress-test": { "post": { "tags": ["Innovations & Verification"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Interactive Evidence Stress Testing (clue ablation recalculation)", "responses": { "200": { "description": "Baseline vs updated confidence & LOO impacts" } } } },
+    "/api/verification/counter-evidence": { "post": { "tags": ["Innovations & Verification"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Run Counter-Evidence AI Agent to challenge shared infrastructure or weak links", "responses": { "200": { "description": "Counter-evidence challenges & adjusted confidence" } } } },
+    "/api/verification/decision": { "post": { "tags": ["Innovations & Verification"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Record signed human officer verification decision (Accept/Reject/Modify/Benign)", "responses": { "201": { "description": "Logged decision + updated case" } } } },
+    "/api/evidence": { "get": { "tags": ["Evidence Vault"], "security": [{ "PoliceBearerAuth": [] }], "summary": "List SHA-256 Digital Evidence Vault items (original vs AI findings separated)", "responses": { "200": { "description": "Vault inventory" } } } },
+    "/api/evidence/upload": { "post": { "tags": ["Evidence Vault"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Officer evidence upload with file validation, SHA-256 hash & custody log", "responses": { "201": { "description": "Archived evidence item" } } } },
+    "/api/evidence/{evidenceId}": { "get": { "tags": ["Evidence Vault"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Evidence details, chain-of-custody history & investigator notes", "parameters": [{ "name": "evidenceId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Evidence record" } } } },
+    "/api/evidence/{evidenceId}/notes": { "post": { "tags": ["Evidence Vault"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Add timestamped investigator note", "parameters": [{ "name": "evidenceId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "201": { "description": "Created note" } } } },
+    "/api/evidence/{evidenceId}/verify": { "post": { "tags": ["Evidence Vault"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Recompute & verify live SHA-256 file integrity", "parameters": [{ "name": "evidenceId", "in": "path", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Integrity verification result" } } } },
+    "/api/notifications": { "get": { "tags": ["Notifications"], "security": [{ "PoliceBearerAuth": [] }], "summary": "List police dashboard notifications & unread count", "responses": { "200": { "description": "Notifications list" } } } },
+    "/api/reports/case/{complaintId}": { "get": { "tags": ["Reports & Notices"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Export evidence-linked investigation report (format=json|csv|xlsx|pdf)", "parameters": [{ "name": "complaintId", "in": "path", "required": true, "schema": { "type": "string" } }, { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["json", "csv", "xlsx", "pdf"] } }], "responses": { "200": { "description": "Report payload or downloadable binary" } } } },
+    "/api/reports/notices/section79": { "post": { "tags": ["Reports & Notices"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Generate DRAFT Section 79(3)(b) notice (strictly requires Officer Verified status; never auto-sent)", "responses": { "201": { "description": "Draft notice created" }, "409": { "description": "Blocked until officer verification completed" } } } },
+    "/api/admin/status": { "get": { "tags": ["System"], "security": [{ "PoliceBearerAuth": [] }], "summary": "Live integration statuses (MongoDB, Neo4j, FastAPI AI, Ollama, Patrol, EXPLOITX)", "responses": { "200": { "description": "Integration status matrix" } } } }
+  }
+}

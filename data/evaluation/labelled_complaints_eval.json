@@ -1,0 +1,110 @@
+[
+  {
+    "id": "EV-01",
+    "lang": "English",
+    "expected": "Fake Investment / Trading Scam",
+    "text": "Joined VIP stock trading channel promising 200% guaranteed returns on finvest-demo.test and transferred Rs 3,00,000 via UPI apex.wealthpool@demobank."
+  },
+  {
+    "id": "EV-02",
+    "lang": "Tanglish",
+    "expected": "Fake Investment / Trading Scam",
+    "text": "Telegram-la daily 200% laabam varum nu solli Rs 1,50,000 panam trading app moolam invest panna sonnanga, apram block pannitanga."
+  },
+  {
+    "id": "EV-03",
+    "lang": "Tamil",
+    "expected": "Fake Investment / Trading Scam",
+    "text": "பங்கு சந்தையில் முதலீடு செய்தால் இரட்டிப்பு லாபம் தருவதாக கூறி ரூ 2,20,000 பணத்தை ஏமாற்றி விட்டனர்."
+  },
+  {
+    "id": "EV-04",
+    "lang": "English",
+    "expected": "Part-Time Task / Job Fraud",
+    "text": "Recruited on WhatsApp for part-time YouTube like tasks with Rs 150 initial payout, then forced into prepaid merchant tasks losing Rs 85,000."
+  },
+  {
+    "id": "EV-05",
+    "lang": "Tanglish",
+    "expected": "Part-Time Task / Job Fraud",
+    "text": "Part-time velai task mudicha commission tharen nu telegram-la solli Rs 45,000 kaasu transfer panna sonnanga."
+  },
+  {
+    "id": "EV-06",
+    "lang": "Tamil",
+    "expected": "Part-Time Task / Job Fraud",
+    "text": "பகுதி நேர வேலை என கூறி YouTube like task மூலம் ரூ 60,000 பணம் மோசடி செய்தனர்."
+  },
+  {
+    "id": "EV-07",
+    "lang": "English",
+    "expected": "Digital Arrest / Impersonation Fraud",
+    "text": "Impersonator posing as CBI and Customs officer on video call threatened digital arrest over fake FedEx parcel linked to Aadhaar and coerced RTGS transfer."
+  },
+  {
+    "id": "EV-08",
+    "lang": "Tanglish",
+    "expected": "Digital Arrest / Impersonation Fraud",
+    "text": "FedEx parcel-la drugs irukku police arrest warrant varum nu video call-la miratti Rs 5,00,000 panam anuppa sonnanga."
+  },
+  {
+    "id": "EV-09",
+    "lang": "Tamil",
+    "expected": "Digital Arrest / Impersonation Fraud",
+    "text": "காவல்துறை அதிகாரி போல் வீடியோ காலில் பேசி போலி பார்சல் வழக்கு மற்றும் கைது என மிரட்டி ரூ 4,00,000 பறித்தனர்."
+  },
+  {
+    "id": "EV-10",
+    "lang": "English",
+    "expected": "UPI / Payment Link / QR Phishing",
+    "text": "Received urgent electricity bill disconnection SMS, scanned QR code to pay Rs 15,000 via gpay UPI refund link."
+  },
+  {
+    "id": "EV-11",
+    "lang": "Tanglish",
+    "expected": "UPI / Payment Link / QR Phishing",
+    "text": "Electricity bill kattalana current cut aagum nu SMS link-a click panni QR scan panna Rs 22,000 debit aagiduchu."
+  },
+  {
+    "id": "EV-12",
+    "lang": "English",
+    "expected": "Loan App / Extortion Harassment",
+    "text": "Installed instant loan app that accessed my contacts and sent morphed photos for extortion blackmail demanding repayment."
+  },
+  {
+    "id": "EV-13",
+    "lang": "Tamil",
+    "expected": "Loan App / Extortion Harassment",
+    "text": "கடன் செயலி மூலம் தொடர்பு பட்டியலை எடுத்து மிரட்டல் விடுத்து பணம் வசூலித்தனர்."
+  },
+  {
+    "id": "EV-14",
+    "lang": "English",
+    "expected": "Online Shopping / Social Media Marketplace Fraud",
+    "text": "Ordered discounted silk saree via Instagram marketplace page, paid advance Rs 8,500 and courier delivery never arrived."
+  },
+  {
+    "id": "EV-15",
+    "lang": "Tanglish",
+    "expected": "Online Shopping / Social Media Marketplace Fraud",
+    "text": "Instagram page-la saree order panni Rs 6,500 advance payment kuduthen, delivery illa block pannitanga."
+  },
+  {
+    "id": "EV-16",
+    "lang": "English",
+    "expected": "APK / Malware / Remote Access Fraud",
+    "text": "Caller asked me to install an APK for KYC update and open AnyDesk remote screen share, after which Rs 90,000 was debited."
+  },
+  {
+    "id": "EV-17",
+    "lang": "English",
+    "expected": "Fake Investment / Trading Scam",
+    "text": "Crypto forex broker promised fixed daily USDT profit in VIP group and demanded withdrawal tax to unlock account."
+  },
+  {
+    "id": "EV-18",
+    "lang": "English",
+    "expected": "Digital Arrest / Impersonation Fraud",
+    "text": "TRAI and ED officer impersonation video call accused me of money laundering and demanded escrow verification deposit."
+  }
+]
