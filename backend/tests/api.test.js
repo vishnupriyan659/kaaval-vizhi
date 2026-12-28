@@ -25,13 +25,28 @@ test.before(async () => {
   baseUrl = `http://127.0.0.1:${port}`;
 
   const tsApp = createTestSiteApp();
-  testSiteServer = tsApp.listen(4050, '127.0.0.1');
-  await new Promise((resolve) => testSiteServer.once('listening', resolve));
+  await new Promise((resolve, reject) => {
+    const srv = tsApp.listen(4050, '127.0.0.1');
+    srv.once('listening', () => {
+      testSiteServer = srv;
+      resolve();
+    });
+    srv.once('error', (err) => {
+      if (err.code === 'EADDRINUSE' || err.code === 'EACCES') {
+        testSiteServer = null;
+        resolve();
+      } else {
+        reject(err);
+      }
+    });
+  });
 });
 
 test.after(async () => {
   await new Promise((r) => apiServer?.close(r));
-  await new Promise((r) => testSiteServer?.close(r));
+  if (testSiteServer) {
+    await new Promise((r) => testSiteServer.close(r));
+  }
 });
 
 async function req(path, opts = {}) {

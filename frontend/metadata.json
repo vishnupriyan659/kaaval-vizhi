@@ -1,0 +1,6 @@
+{
+  "name": "VIGIL — Agentic AI for Cyber Patrolling & Digital Intelligence",
+  "description": "Tamil Nadu Police Hackathon 2027 (PS2) prototype connecting citizen cybercrime reporting with agentic digital intelligence, graph investigation, and human-governed verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
