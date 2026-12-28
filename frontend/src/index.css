@@ -1,31 +1,132 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #174539;
+  --color-forest-deep: #11352C;
+  --color-forest-mid: #326A54;
+  --color-sage: #DDE9E1;
+  --color-sage-soft: #EDF4EF;
+  --color-mist: #F4F6F4;
+  --color-surface: #FAFBFA;
+  --color-ink: #252E2A;
+  --color-ink-muted: #69756F;
+  --color-border-mist: #DCE2DE;
+  --color-alert-red: #B42318;
+  --color-alert-red-soft: #FEF2F2;
+  --color-alert-amber: #B45309;
+  --color-alert-amber-soft: #FFFBEB;
+  --color-alert-orange: #C2410C;
+  --color-teal-data: #2B6770;
+  --color-slate-data: #495E6B;
+
+  --font-display: "Manrope", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
 
 @layer base {
+  html {
+    background-color: #F4F6F4;
+    color: #252E2A;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-color: #F4F6F4;
+    color: #252E2A;
+    overflow-x: hidden;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #174539;
+    outline-offset: 2px;
   }
 }
 
-.vigil-card {
-  @apply bg-white border border-slate-200/90 rounded-xl shadow-sm;
+.font-editorial {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-.vigil-btn-primary {
-  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium hover:bg-teal-800 transition disabled:opacity-50 disabled:cursor-not-allowed;
+.font-tamil {
+  font-family: "Noto Sans Tamil", var(--font-sans);
 }
 
-.vigil-btn-navy {
-  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-navy-900 text-white text-sm font-medium hover:bg-navy-800 transition disabled:opacity-50;
+.font-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.vigil-btn-outline {
-  @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50 transition;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.vigil-input {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20;
+.text-balance {
+  text-wrap: balance;
+}
+
+/* Refined mist-white & sage scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C5D4CA;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #326A54;
+}
+
+/* Custom range slider for Investigation Time Machine */
+input[type="range"].vigil-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].vigil-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: #DCE2DE;
+  border-radius: 999px;
+}
+
+input[type="range"].vigil-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: #174539;
+  border: 3px solid #FAFBFA;
+  box-shadow: 0 2px 6px rgba(23, 69, 57, 0.35);
+  margin-top: -7px;
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].vigil-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
