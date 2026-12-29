@@ -1,6 +1,6 @@
 # PROJECT VIGIL — Agentic AI for Cyber Patrolling & Digital Intelligence
 
-**Tamil Nadu Police Hackathon 2026–2027 · Problem Statement 2 (PS2)**
+**Tamil Nadu Police Hackathon 2026–2027 · Problem Statement 2 (PS2)**  
 **Tagline:** *One Complaint. Connected Intelligence. Smarter Investigations.*
 
 ---
@@ -28,32 +28,63 @@
 ## Quick Start (Local Development — Runs Immediately Without Docker)
 
 ### 1. Environment Configuration
+
 Copy `.env.example` to `.env` if you want to customize ports, MongoDB, Neo4j, or Ollama settings. By default, VIGIL runs seamlessly in **Public Demonstration Mode** with 1,000 deterministic synthetic multilingual complaints and zero paid API dependencies.
 
 ### 2. Start the Python FastAPI Agentic AI Service (Port 8001)
+
 ```powershell
 cd ai-service
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
+Or using `uv`:
+
+```powershell
+cd ai-service
+uv sync
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8001
+```
+
 ### 3. Start the Node.js Backend & Controlled Test-Site Server (Ports 4000 & 4050)
+
 ```powershell
 cd backend
 npm install
 npm start
 ```
+
+Or using `yarn`:
+
+```powershell
+cd backend
+yarn install
+yarn start
+```
+
 - Backend API & Socket.IO: `http://127.0.0.1:4000`
 - Controlled Cyber Patrol Test Sites: `http://127.0.0.1:4050/sites/finvest-vip`
 
 ### 4. Start the React Frontend (Port 5173)
+
 ```powershell
 cd frontend
 npm install
 npm run dev
 ```
+
+Or using `yarn`:
+
+```powershell
+cd frontend
+yarn install
+yarn dev
+```
+
 Open `http://localhost:5173` in your browser!
 
 ### 5. Local Police Deployment via Docker Compose (MongoDB + Neo4j + Ollama)
+
 ```powershell
 docker compose up --build
 ```
@@ -75,12 +106,15 @@ docker compose up --build
 ```powershell
 # Backend integration & 16-step end-to-end hackathon scenario tests
 cd backend && npm test
+# or: cd backend && yarn test
 
 # Python AI Service unit & agentic tests
 python -m pytest ai-service/tests/test_ai_service.py -v
+# or: uv run --directory ai-service pytest tests/test_ai_service.py -v
 
 # Frontend TypeScript & Vite production build verification
 cd frontend && npm run build
+# or: cd frontend && yarn build
 ```
 
 ---
